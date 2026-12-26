@@ -1,6 +1,6 @@
-# AWMChater · Web
+# AWMCharter · Web
 
-AWMChater 的独立项目主页。React + TypeScript + Vite，使用 TanStack Router。这里只维护网页，不包含游戏源码、谱面、音频或发行包，也不需要访问游戏仓库。
+AWMCharter 的独立项目主页。React + TypeScript + Vite，使用 TanStack Router。这里只维护网页，不包含游戏源码、谱面、音频或发行包，也不需要访问游戏仓库。
 
 ## 开发
 

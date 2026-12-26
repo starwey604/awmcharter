@@ -6,5 +6,5 @@ import { createSiteRouter } from './router'
 test('the public site renders without a game server', async () => {
   const router = createSiteRouter(createMemoryHistory({ initialEntries: ['/'] }))
   await router.load()
-  expect(renderToStaticMarkup(<RouterProvider router={router} />)).toContain('AWMChater')
+  expect(renderToStaticMarkup(<RouterProvider router={router} />)).toContain('AWMCharter')
 })
