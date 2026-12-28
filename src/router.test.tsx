@@ -3,8 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { createSiteRouter } from './router'
 
-test('the public site renders without a game server', async () => {
-  const router = createSiteRouter(createMemoryHistory({ initialEntries: ['/'] }))
+test.each([['/', 'Play the Logo'], ['/about', 'Advanced Wheel Music-Game Charter']])('renders %s without a game server', async (path, text) => {
+  const router = createSiteRouter(createMemoryHistory({ initialEntries: [path] }))
   await router.load()
-  expect(renderToStaticMarkup(<RouterProvider router={router} />)).toContain('AWMCharter')
+  const html = renderToStaticMarkup(<RouterProvider router={router} />)
+  expect(html).toContain('AWMCharter')
+  expect(html).toContain(text)
 })

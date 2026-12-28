@@ -1,6 +1,8 @@
 :root {
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  --line: #232931;
+  --pad: clamp(20px, 5.5vw, 96px);
   background: #090c11;
   color: #f4f5f6;
   --accent: #00d4ff;
@@ -34,4 +36,47 @@ a { color: var(--accent); }
     font: 600 .82rem monospace;
     letter-spacing: .1em;
   }
+}
+
+
+button, select, input { cursor: pointer; font: inherit; }
+button { border: none; background: none; padding: 0; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { color: #090c11; background: var(--accent); }
+
+header { border-bottom: 1px solid var(--line); }
+.nav, .brand, nav, nav a { display: flex; align-items: center; }
+.nav {
+  height: 76px;
+  max-width: 1600px;
+  padding-inline: var(--pad);
+  margin: auto;
+  justify-content: space-between;
+  a { text-decoration: none; }
+}
+.brand {
+  gap: 12px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -.04em;
+  svg { width: 41px; }
+}
+nav {
+  align-self: stretch;
+  gap: clamp(20px, 3vw, 44px);
+  a {
+    height: 100%;
+    color: #939eae;
+    font: 500 14px system-ui, sans-serif;
+    transition: color .2s;
+  }
+  a:hover, a[aria-current] { color: #fff; }
+  a[aria-current] { box-shadow: inset 0 -2px var(--accent); }
+}
+
+@media (max-width: 600px) {
+  .nav { height: 64px; }
+  .brand { font-size: 17px; gap: 7px; svg { width: 32px; } }
+  nav { gap: 16px; a { font-size: 13px; } }
 }
