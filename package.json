@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "npm test && npm run build",
-    "deploy": "npm run build && npx wrangler deploy"
+    "deploy:check": "wrangler deploy --dry-run",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
@@ -27,6 +28,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

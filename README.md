@@ -22,10 +22,12 @@ npm run check
 
 - `npm run check`：运行 Vitest 单元测试、TypeScript 类型检查和 Vite 生产构建。
 - `npm run preview`：在本地预览构建好的 `dist/`。
-- 部署到 Cloudflare Workers（已配置 `wrangler.jsonc` 绑定自定义域名 `awmc.cafe`）：
+- `npm run deploy:check`：执行 `wrangler deploy --dry-run` 校验 Worker 静态资源打包。
+- CI/CD 自动部署：`.github/workflows/deploy.yml` 会在推送至 `main` 或手动触发时自动运行测试、构建并部署至 Cloudflare Workers（绑定自定义域名 `awmc.cafe`），需在仓库 Actions Secrets 中配置 `CLOUDFLARE_ACCOUNT_ID` 与 `CLOUDFLARE_API_TOKEN`。
+- 本地手动部署：
 
 ```sh
-npm run build && npx wrangler deploy
+npm run deploy
 ```
 
 ## Brand Motion
