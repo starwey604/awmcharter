@@ -1,11 +1,31 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="circle">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#090c11" />
-    <meta name="description" content="AWMCharter · 圆盘音游谱面编辑器。在同一条时间轴上写谱、预览与试玩。" />
-    <title>AWMCharter · Advanced Wheel Music-Game Charter</title>
+    <meta name="theme-color" content="#0F1320" />
+    <meta name="description" content="AWMCharter (Advanced Wheel Music-Game Charter) — 为所有人打造的跨平台轮式音游制谱器，原生支持 Linux、Windows 与 Android，即写即玩。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://awmc.cafe/" />
+    <meta property="og:title" content="AWMCharter · Advanced Wheel Music-Game Charter" />
+    <meta property="og:description" content="新工具，新体验。为所有人打造的跨平台轮式音游制谱器，支持桌面双栏、平板分屏与手机竖屏。" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>AWMCharter · 跨平台轮式音游制谱器</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('awmc-theme');
+          const theme = saved === 'magical' || saved === 'circle'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'magical' : 'circle');
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'magical' ? '#F7F1E4' : '#0F1320');
+        } catch {
+          document.documentElement.dataset.theme = 'circle';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

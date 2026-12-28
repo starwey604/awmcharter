@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserHistory, RouterProvider } from '@tanstack/react-router'
 import { createSiteRouter } from './router'
+import './theme/tokens.css'
 import './site.css'
 
 const router = createSiteRouter(createBrowserHistory())

@@ -1,0 +1,333 @@
+/*
+ * AWMCharter Dual Theme System
+ * Faithfully derived from AWMCharter's native Circle (dark) & Magical (light) themes
+ * (src/theme.hpp, assets/ui/themes.rcss, assets/ui/{circle,magical}/*.svg).
+ */
+
+:root,
+:root[data-theme="circle"] {
+  color-scheme: dark;
+
+  --font-sans: 'Manrope Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'Maple Mono NL', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Surfaces */
+  --bg-stage: #0F1320;
+  --bg-well: #0B0E17;
+  --bg-panel: #192032;
+  --bg-elevated: #25304A;
+  --bg-header: rgba(15, 19, 32, 0.88);
+  --note-bg-fill: rgba(130, 152, 188, 0.048);
+  --note-bg-stroke: rgba(130, 152, 188, 0.145);
+
+  /* Lines & Text */
+  --line: #425174;
+  --line-soft: rgba(66, 81, 116, 0.48);
+  --ink: #EDF3FA;
+  --ink-strong: #FFFFFF;
+  --muted: #98A9C3;
+
+  /* Accents & Pills */
+  --accent: #48C9F2;
+  --accent-strong: #6ED8FA;
+  --accent-soft: #16374E;
+  --accent-line: #327EA2;
+  --playhead: #E65A9F;
+  --alert: #E65A9F;
+
+  /* Tactile Primary CTA (Circle magenta satin bevel) */
+  --cta-face: #C52F78;
+  --cta-hover: #D63D87;
+  --cta-active: #A82364;
+  --cta-edge: #E65A9F;
+  --cta-base: #8A255A;
+  --cta-ink: #FFF7FB;
+
+  /* Tactile Secondary Button (Circle slate rail) */
+  --sec-face: #25304A;
+  --sec-hover: #2E3C5C;
+  --sec-active: #1D263C;
+  --sec-edge: #425174;
+  --sec-base: #101522;
+  --sec-ink: #EDF3FA;
+
+  /* Code / Syntax */
+  --code-bg: #0B0E17;
+  --code-head: #151C2D;
+  --code-key: #48C9F2;
+  --code-num: #E65A9F;
+  --code-str: #7FE0B8;
+  --code-err: #FF6B8A;
+
+  /* Geometry & Depth */
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-pill: 999px;
+  --card-shadow: 0 18px 46px rgba(4, 6, 16, 0.52);
+  --card-inner-border: rgba(72, 201, 242, 0.10);
+  --bracket-color: #48C9F2;
+}
+
+:root[data-theme="magical"] {
+  color-scheme: light;
+
+  /* Surfaces (Warm parchment, birch rail, cotton paper) */
+  --bg-stage: #F7F1E4;
+  --bg-well: #EDE3D0;
+  --bg-panel: #FEFBF3;
+  --bg-elevated: #F6EAD2;
+  --bg-header: rgba(247, 241, 228, 0.90);
+  --note-bg-fill: rgba(137, 102, 69, 0.045);
+  --note-bg-stroke: rgba(137, 102, 69, 0.145);
+
+  /* Lines & Text (Deep forest pine & sage slate) */
+  --line: #DEC19A;
+  --line-soft: rgba(184, 157, 119, 0.52);
+  --ink: #213F37;
+  --ink-strong: #17302A;
+  --muted: #5A6E65;
+
+  /* Accents & Pills (Painted pine & sage stock) */
+  --accent: #235F51;
+  --accent-strong: #1B4D41;
+  --accent-soft: #DDEBDE;
+  --accent-line: #A1BCA8;
+  --playhead: #B54F3D;
+  --alert: #B54F3D;
+
+  /* Tactile Primary CTA (Magical painted pine timber button) */
+  --cta-face: #235F51;
+  --cta-hover: #2A6E5E;
+  --cta-active: #1C5144;
+  --cta-edge: #1C5144;
+  --cta-base: #153F37;
+  --cta-ink: #FEFBF3;
+
+  /* Tactile Secondary Button (Magical birch paper button) */
+  --sec-face: #F6EAD2;
+  --sec-hover: #EFE0C2;
+  --sec-active: #E6D3B0;
+  --sec-edge: #896645;
+  --sec-base: #AC8055;
+  --sec-ink: #213F37;
+
+  /* Code / Syntax */
+  --code-bg: #F3EAD8;
+  --code-head: #E8DBC3;
+  --code-key: #235F51;
+  --code-num: #B54F3D;
+  --code-str: #3A6B4C;
+  --code-err: #B54F3D;
+
+  /* Geometry & Depth */
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+  --card-shadow: 0 14px 36px rgba(73, 50, 31, 0.14);
+  --card-inner-border: #B89D77;
+  --bracket-color: transparent;
+}
+
+/* Signature Surface Card */
+.awmc-card {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Circle: subtle inner bezel & sky corner brackets inspired by circle/panel_card.svg */
+:root[data-theme="circle"] .awmc-card {
+  box-shadow:
+    inset 0 0 0 3px rgba(37, 48, 74, 0.65),
+    var(--card-shadow);
+}
+
+:root[data-theme="circle"] .awmc-card.with-brackets::before,
+:root[data-theme="circle"] .awmc-card.with-brackets::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 2;
+}
+
+:root[data-theme="circle"] .awmc-card.with-brackets::before {
+  background:
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 0 0 / 16px 2px no-repeat,
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 100% 0 / 16px 2px no-repeat,
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 100% 0 / 2px 16px no-repeat;
+  opacity: 0.78;
+}
+
+:root[data-theme="circle"] .awmc-card.with-brackets::after {
+  background:
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 0 100% / 16px 2px no-repeat,
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 0 100% / 2px 16px no-repeat,
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 100% 100% / 16px 2px no-repeat,
+    linear-gradient(var(--bracket-color), var(--bracket-color)) 100% 100% / 2px 16px no-repeat;
+  opacity: 0.78;
+}
+
+/* Magical: double birch rail + cotton seam inspired by magical/panel_card.svg */
+:root[data-theme="magical"] .awmc-card {
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 0 3px var(--bg-panel),
+    inset 0 0 0 4px rgba(184, 157, 119, 0.45),
+    var(--card-shadow);
+}
+
+/* Eyebrow Pill matching circle/pill_tag.svg & magical/pill_tag.svg */
+.awmc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+}
+
+:root[data-theme="circle"] .awmc-pill {
+  border-radius: 6px;
+}
+
+/* Tactile Physical Buttons matching Circle & Magical 3px base SVG buttons */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius-btn);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  user-select: none;
+}
+
+.btn-primary {
+  color: var(--cta-ink);
+  background: var(--cta-face);
+  border: 1.5px solid var(--cta-edge);
+  box-shadow: 0 3px 0 var(--cta-base);
+}
+
+.btn-primary:hover {
+  background: var(--cta-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--cta-base);
+}
+
+.btn-primary:active {
+  background: var(--cta-active);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--cta-base);
+}
+
+.btn-secondary {
+  color: var(--sec-ink);
+  background: var(--sec-face);
+  border: 1.5px solid var(--sec-edge);
+  box-shadow: 0 3px 0 var(--sec-base);
+}
+
+.btn-secondary:hover {
+  background: var(--sec-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--sec-base);
+}
+
+.btn-secondary:active {
+  background: var(--sec-active);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sec-base);
+}
+
+/* Theme-specific Divider matching circle/divider.svg & magical/divider.svg */
+.awmc-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: var(--pad);
+}
+
+.awmc-divider::before,
+.awmc-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--line), transparent);
+}
+
+.awmc-divider-mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  display: block;
+}
+
+:root[data-theme="circle"] .awmc-divider-mark {
+  border-radius: 50%;
+  border: 1.75px solid var(--accent);
+}
+
+:root[data-theme="magical"] .awmc-divider-mark {
+  background: #BB9166;
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+/* Theme Switch Control */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--bg-well);
+  border: 1px solid var(--line);
+}
+
+.theme-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-switch button:hover {
+  color: var(--ink);
+}
+
+.theme-switch button.is-active {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:root[data-theme="magical"] .theme-switch button.is-active {
+  background: var(--bg-panel);
+  color: var(--accent);
+}

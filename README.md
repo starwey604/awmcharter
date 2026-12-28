@@ -1,24 +1,38 @@
-# AWMCharter · Web
+# AWMCharter · Web (`awmc.cafe`)
 
-AWMCharter 的独立项目主页。React + TypeScript + Vite，使用 TanStack Router。这里只维护网页，不包含游戏源码、谱面、音频或发行包，也不需要访问游戏仓库。
+AWMCharter 的独立产品官网与 GitHub Releases 分发入口。基于 React 19 + TypeScript + Vite 8 + TanStack Router 构建的纯静态站点，通过 Cloudflare Workers Static Assets 部署到 `https://awmc.cafe`。
 
-## 开发
+这里只维护官网静态代码与展示素材，不包含游戏源码、商业谱面或音频文件。
 
-使用 Node.js 24 与 npm。
+## 特性
+
+- **Circle（暗色）/ Magical（亮色）双主题**：完整复刻 AWMCharter 客户端两套主题色板、切角/圆角卡框与立体按键材质，支持自动跟随系统配色与手动切换持久化。
+- **无缝加载衔接动效**：页面加载期持续旋转圆盘滑条加载动画，资源就绪后以 C¹ 连续轨道平滑滚入展开为 `AWMCharter` 品牌 Logo。
+- **GitHub Releases 动态分发**：自动从 `starwey604/awmcharter` Releases 拉取 Windows / Linux / Android 安装包与 `SHA256SUMS.txt`（未发布或限流时自动回退至 Releases 页面），并根据访问者系统高亮推荐版本。
+
+## 开发与部署
+
+使用 Node.js 24 与 npm：
 
 ```sh
 npm ci
 npm run dev
+npm run check
 ```
 
-- `npm run check`：运行 Vitest、TypeScript 类型检查和生产构建。
+- `npm run check`：运行 Vitest 单元测试、TypeScript 类型检查和 Vite 生产构建。
 - `npm run preview`：在本地预览构建好的 `dist/`。
+- 部署到 Cloudflare Workers（已配置 `wrangler.jsonc` 绑定自定义域名 `awmc.cafe`）：
 
-## Play the Logo
+```sh
+npm run build && npx wrangler deploy
+```
 
-首页播放器可拖动、逐帧查看、变速、循环、全屏，并支持「模拟加载」实时体验任意时刻加载完成后的滚轮归位过渡。默认只播一次，系统偏好减少动态效果时直接显示定格。切换到 `/about` 查看项目介绍。
+## Brand Motion
 
-在其他页面复用时，只需导入 `src/motion/BrandMotion.tsx`。组件返回透明背景的内联 SVG，比例为 16:9，不依赖播放器、网页背景或系统字体。
+页面加载阶段展示圆盘滑条加载动画，加载完成后平滑衔接至 `AWMCharter` 品牌 Logo 展开动画；系统偏好减少动态效果时直接显示定格。
+
+在页面中复用时，只需导入 `src/motion/BrandMotion.tsx`。组件返回透明背景的内联 SVG，支持 16:9 画幅和紧凑横版，不依赖网页背景或系统字体。
 
 ```tsx
 <BrandMotion time={elapsedSeconds} compact /> // 网页横版，紧贴图标和字标

@@ -19,11 +19,51 @@ import {
   type Pose,
 } from './timeline'
 
-const ice = '#00d4ff'
-const starBlue = '#009cff'
-const white = '#f4f5f6'
-const subtitleInitial = '#dce7f5'
-const subtitleMuted = '#8da0b8'
+export type BrandTheme = 'circle' | 'magical'
+
+interface BrandPalette {
+  ice: string
+  starBlue: string
+  markInk: string
+  wordInk: string
+  plateFill: string
+  plateStroke: string
+  wheelRing: string
+  subtitleInitial: string
+  subtitleMuted: string
+  subtitleSpark: string
+  echoFill: string
+}
+
+const palettes: Record<BrandTheme, BrandPalette> = {
+  circle: {
+    ice: '#00d4ff',
+    starBlue: '#009cff',
+    markInk: '#f4f5f6',
+    wordInk: '#f4f5f6',
+    plateFill: '#10141d',
+    plateStroke: '#2c3749',
+    wheelRing: '#26374d',
+    subtitleInitial: '#dce7f5',
+    subtitleMuted: '#8da0b8',
+    subtitleSpark: '#00d4ff',
+    echoFill: '#00d4ff',
+  },
+  magical: {
+    ice: '#00c4ee',
+    starBlue: '#0092e0',
+    markInk: '#FEFBF3',
+    wordInk: '#213F37',
+    plateFill: '#192F30',
+    plateStroke: '#896645',
+    wheelRing: '#C9B79C',
+    subtitleInitial: '#213F37',
+    subtitleMuted: '#5A6E65',
+    subtitleSpark: '#235F51',
+    echoFill: '#235F51',
+  },
+}
+
 const subtitleFont = "'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif"
 
 // Four acronym words evenly distributed across the 876-unit width of AWMCharter.
@@ -75,9 +115,10 @@ function smooth01(t: number) {
 }
 
 // Trace the centerline, then remove the mask to leave the exact brand outline.
-function Trace({ track, progress, children }: {
+function Trace({ track, progress, strokeColor, children }: {
   track: keyof typeof tracks
   progress: number
+  strokeColor: string
   children: ReactNode
 }) {
   const id = useId()
@@ -87,7 +128,7 @@ function Trace({ track, progress, children }: {
   const guideOpacity = 0.52 * Math.min(1, progress * 8) * Math.min(1, (1 - progress) * 5)
   return (
     <g>
-      <path d={path} opacity={guideOpacity} stroke={white}
+      <path d={path} opacity={guideOpacity} stroke={strokeColor}
         strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
         <path d={path} pathLength="1" fill="none" stroke="white" strokeWidth={74 + 60 * progress}
@@ -98,19 +139,19 @@ function Trace({ track, progress, children }: {
   )
 }
 
-function SlideStar({ x, y, spin, scale }: { x: number; y: number; spin: number; scale: number }) {
+function SlideStar({ x, y, spin, scale, pal }: { x: number; y: number; spin: number; scale: number; pal: BrandPalette }) {
   if (scale <= 0) return null
   return (
     <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${spin.toFixed(2)}) scale(${scale.toFixed(4)}) translate(-63 -63)`}>
-      <path d={glyph.slideStar} fill={starBlue} fillRule="evenodd"
-        stroke={white} strokeWidth="5.2" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={glyph.slideStar} fill={pal.starBlue} fillRule="evenodd"
+        stroke={pal.markInk} strokeWidth="5.2" strokeLinejoin="round" strokeLinecap="round" />
     </g>
   )
 }
 
-function BrandC({ tip, middle }: { tip: number; middle: number }) {
+function BrandC({ tip, middle, pal }: { tip: number; middle: number; pal: BrandPalette }) {
   return (
-    <g fill={ice} stroke={ice} strokeWidth="12" strokeLinejoin="round">
+    <g fill={pal.ice} stroke={pal.ice} strokeWidth="12" strokeLinejoin="round">
       <path d={glyph.cBody} />
       <path d={glyph.cMiddle} />
       <path d={glyph.cTip} />
@@ -124,19 +165,19 @@ function BrandC({ tip, middle }: { tip: number; middle: number }) {
   )
 }
 
-function LockRipple({ progress, cx, cy }: { progress: number; cx: number; cy: number }) {
+function LockRipple({ progress, cx, cy, pal }: { progress: number; cx: number; cy: number; pal: BrandPalette }) {
   if (progress <= 0 || progress >= 1) return null
   const ease = 1 - Math.pow(1 - progress, 3)
   const r = C_LOCAL_R + 72 * ease
   const opacity = 0.42 * (1 - ease)
   return (
-    <circle cx={cx} cy={cy} r={r.toFixed(2)} fill="none" stroke={ice}
+    <circle cx={cx} cy={cy} r={r.toFixed(2)} fill="none" stroke={pal.ice}
       strokeWidth={(8 * (1 - 0.55 * ease)).toFixed(2)} opacity={opacity.toFixed(3)} />
   )
 }
 
 /** Tight, wide annular chevron slide with AWMCharter's hollow blue/white star head. */
-function WheelSlide({ pose, compact }: { pose: Pose; compact: boolean }) {
+function WheelSlide({ pose, compact, pal }: { pose: Pose; compact: boolean; pal: BrandPalette }) {
   if (pose.dock >= 1) return null
   const { x, y, scale } = wheelTransform(pose.dock, pose.intro, compact)
   const slideRot = pose.headAngle - C_END_DEG
@@ -148,13 +189,13 @@ function WheelSlide({ pose, compact }: { pose: Pose; compact: boolean }) {
   return (
     <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(5)})`}>
       {pose.wheelRing > 0 && (
-        <circle r={C_LOCAL_R} fill="none" stroke="#26374d" strokeWidth="2.6"
+        <circle r={C_LOCAL_R} fill="none" stroke={pal.wheelRing} strokeWidth="2.6"
           opacity={(0.55 * pose.wheelRing).toFixed(3)} />
       )}
 
       <g transform={`rotate(${slideRot.toFixed(2)})`}>
         {pose.slideChevrons > 0 && (
-          <g fill={ice} stroke={ice} strokeWidth="4.5" strokeLinejoin="round"
+          <g fill={pal.ice} stroke={pal.ice} strokeWidth="4.5" strokeLinejoin="round"
             opacity={pose.slideChevrons.toFixed(3)}>
             {slideChevrons.map(({ d, u }) => {
               const tailFloor = 0.42 + 0.58 * pose.dock
@@ -166,61 +207,62 @@ function WheelSlide({ pose, compact }: { pose: Pose; compact: boolean }) {
 
         {pose.cSolid > 0 && (
           <g transform={`translate(${-C_LOCAL_X} ${-C_LOCAL_Y})`} opacity={pose.cSolid.toFixed(3)}>
-            <BrandC tip={pose.tip} middle={pose.middle} />
+            <BrandC tip={pose.tip} middle={pose.middle} pal={pal} />
           </g>
         )}
       </g>
 
-      <LockRipple progress={pose.lockRipple} cx={0} cy={0} />
-      <SlideStar x={starPos.x} y={starPos.y} spin={pose.headAngle * 1.45} scale={starScale} />
+      <LockRipple progress={pose.lockRipple} cx={0} cy={0} pal={pal} />
+      <SlideStar x={starPos.x} y={starPos.y} spin={pose.headAngle * 1.45} scale={starScale} pal={pal} />
     </g>
   )
 }
 
-function Mark({ pose }: { pose: Pose }) {
+function Mark({ pose, pal }: { pose: Pose; pal: BrandPalette }) {
   // Rotate the entire trace, not just the outline. W and M write in opposition.
   const w = (
-    <Trace track="w" progress={pose.wmInk}>
+    <Trace track="w" progress={pose.wmInk} strokeColor={pal.markInk}>
       <path d={glyph.m} transform="rotate(180 512 512)" />
     </Trace>
   )
   const plateScale = 0.92 + 0.08 * pose.plate
   const endPoint = arcPoint(1)
   return (
-    <g fill={white}>
+    <g fill={pal.markInk}>
       {pose.plate > 0 && (
-        <path d={glyph.plate} fill="#10141d" stroke="#2c3749" strokeWidth="7"
+        <path d={glyph.plate} fill={pal.plateFill} stroke={pal.plateStroke} strokeWidth="7"
           opacity={pose.plate < 1 ? pose.plate.toFixed(3) : undefined}
           transform={pose.plate < 1 ? `translate(512 512) scale(${plateScale.toFixed(4)}) translate(-512 -512)` : undefined} />
       )}
-      <Trace track="a" progress={pose.aInk}>
+      <Trace track="a" progress={pose.aInk} strokeColor={pal.markInk}>
         <path d={glyph.a} transform="translate(2 0)" />
       </Trace>
       {w}
       <g transform="rotate(180 512 512)">{w}</g>
       {pose.dock >= 1 && (
         <g>
-          <BrandC tip={pose.tip} middle={pose.middle} />
-          <LockRipple progress={pose.lockRipple} cx={C_LOCAL_X} cy={C_LOCAL_Y} />
-          <SlideStar x={endPoint.x} y={endPoint.y} spin={pose.headAngle * 1.45} scale={pose.star * 1.26} />
+          <BrandC tip={pose.tip} middle={pose.middle} pal={pal} />
+          <LockRipple progress={pose.lockRipple} cx={C_LOCAL_X} cy={C_LOCAL_Y} pal={pal} />
+          <SlideStar x={endPoint.x} y={endPoint.y} spin={pose.headAngle * 1.45} scale={pose.star * 1.26} pal={pal} />
         </g>
       )}
     </g>
   )
 }
 
-export function AppMark() {
+export function AppMark({ theme = 'circle' }: { theme?: BrandTheme }) {
+  const pal = palettes[theme]
   return (
     <svg aria-hidden="true" viewBox="-4 -4 1032 1032">
-      <Mark pose={poseAt(duration)} />
+      <Mark pose={poseAt(duration)} pal={pal} />
     </svg>
   )
 }
 
-function Wordmark({ word, echo }: Pose) {
+function Wordmark({ word, echo, pal }: Pose & { pal: BrandPalette }) {
   if (word <= 0) return null
   return (
-    <g transform="translate(491 378)" fill={white} fillRule="evenodd">
+    <g transform="translate(491 378)" fill={pal.wordInk} fillRule="evenodd">
       {word === 1 ? <path d={glyph.wordmark} /> : glyph.letters.map((letter, i) => {
         const p = letterProgress(word, i)
         if (p <= 0) return null
@@ -235,19 +277,19 @@ function Wordmark({ word, echo }: Pose) {
           <g key={i} transform={lift > 0.05 ? `translate(0 ${lift.toFixed(2)})` : undefined}>
             {fillAlpha > 0 && <path d={letter} fillOpacity={fillAlpha.toFixed(3)} />}
             {strokeAlpha > 0 && (
-              <path d={letter} fill="none" stroke={i === 3 ? ice : white} strokeWidth="2.6"
+              <path d={letter} fill="none" stroke={i === 3 ? pal.echoFill : pal.wordInk} strokeWidth="2.6"
                 strokeLinecap="round" strokeLinejoin="round" pathLength="1"
                 strokeDasharray={`${strokeDraw.toFixed(4)} 1`} strokeOpacity={(strokeAlpha * 0.9).toFixed(3)} />
             )}
           </g>
         )
       })}
-      {echo > 0 && <path d={glyph.letters[3]} fill={ice} opacity={echo.toFixed(3)} />}
+      {echo > 0 && <path d={glyph.letters[3]} fill={pal.echoFill} opacity={echo.toFixed(3)} />}
     </g>
   )
 }
 
-function Subtitle({ subtitle, echo }: Pose) {
+function Subtitle({ subtitle, echo, pal }: Pose & { pal: BrandPalette }) {
   if (subtitle <= 0) return null
   return (
     <g transform="translate(491 527)" fontFamily={subtitleFont} fontSize="34" letterSpacing="1.8">
@@ -261,8 +303,8 @@ function Subtitle({ subtitle, echo }: Pose) {
         const accent = i === 3 ? Math.max(spark, echo) : spark
         return (
           <g key={word} transform={`translate(${x} ${initialLift > 0.05 ? initialLift.toFixed(2) : 0})`}>
-            <text fill={subtitleMuted} fontWeight="500">
-              <tspan fill={subtitleInitial} fontWeight="700" fillOpacity={lead < 1 ? lead.toFixed(3) : undefined}>
+            <text fill={pal.subtitleMuted} fontWeight="500">
+              <tspan fill={pal.subtitleInitial} fontWeight="700" fillOpacity={lead < 1 ? lead.toFixed(3) : undefined}>
                 {initial}
               </tspan>
               {body > 0 && (
@@ -273,7 +315,7 @@ function Subtitle({ subtitle, echo }: Pose) {
               )}
             </text>
             {accent > 0.01 && (
-              <text fill={ice} fontWeight="700" opacity={accent.toFixed(3)} aria-hidden="true">
+              <text fill={pal.subtitleSpark} fontWeight="700" opacity={accent.toFixed(3)} aria-hidden="true">
                 {initial}
               </text>
             )}
@@ -288,21 +330,23 @@ function Subtitle({ subtitle, echo }: Pose) {
  * Both crops stay fixed: a 16:9 video frame or a tight inline wordmark.
  * Pass `time` for deterministic playback/export, or `pose` for live loading-to-reveal transitions.
  */
-export function BrandMotion({ time = duration, compact = false, pose: customPose }: {
+export function BrandMotion({ time = duration, compact = false, pose: customPose, theme = 'circle' }: {
   time?: number
   compact?: boolean
   pose?: Pose
+  theme?: BrandTheme
 }) {
   const pose = customPose ?? poseAt(time)
+  const pal = palettes[theme]
   return (
     <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AWMCharter — Advanced Wheel Music-Game Charter"
       viewBox={compact ? '225 336 1150 228' : '0 0 1600 900'}>
       <g transform={`translate(${MARK_X} ${MARK_Y}) scale(${MARK_SCALE})`}>
-        <Mark pose={pose} />
+        <Mark pose={pose} pal={pal} />
       </g>
-      <Wordmark {...pose} />
-      <Subtitle {...pose} />
-      <WheelSlide pose={pose} compact={compact} />
+      <Wordmark {...pose} pal={pal} />
+      <Subtitle {...pose} pal={pal} />
+      <WheelSlide pose={pose} compact={compact} pal={pal} />
     </svg>
   )
 }
