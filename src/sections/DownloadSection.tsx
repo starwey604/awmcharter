@@ -33,6 +33,20 @@ export function DownloadSection() {
   const release = useLatestRelease()
   const detected = detectUserPlatform()
   const [copied, setCopied] = useState(false)
+  const [notes, setNotes] = useState<string>()
+  const [showNotes, setShowNotes] = useState(false)
+
+  async function toggleNotes() {
+    setShowNotes(!showNotes)
+    if (showNotes || notes || !release.changelogUrl) return
+    try {
+      const response = await fetch(release.changelogUrl, { signal: AbortSignal.timeout(5000) })
+      if (!response.ok) throw new Error('No changelog')
+      setNotes(await response.text())
+    } catch {
+      setNotes('')
+    }
+  }
 
   async function copyGroupId() {
     try {
@@ -59,28 +73,48 @@ export function DownloadSection() {
 
         <Reveal className="editorial-head-aside" delay={80}>
           <p className="section-desc">
-            安装包通过 GitHub Releases 官方仓库统一分发，纯本地离线运行，不含任何广告与追踪。
+            旧版本和测试版请前往{' '}
+            <a href={GITHUB_RELEASES_URL} target="_blank" rel="noreferrer">
+              GitHub Releases <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </p>
           <div className="release-meta">
             {release.status === 'ready' && release.versionTag ? (
               <>
-                <span className="release-tag">最新版本 {release.versionTag}</span>
-                {publishedDate && <span>发布于 {publishedDate}</span>}
+                <span className="release-tag">最新稳定版 {release.versionTag.replace(/^awmc-/, '')}</span>
+                {publishedDate && <span>{publishedDate}</span>}
+                {release.changelogUrl ? (
+                  <button className="release-toggle" type="button" aria-expanded={showNotes}
+                    aria-controls="release-notes" onClick={toggleNotes}>
+                    {showNotes ? '收起日志' : '更新日志'}
+                  </button>
+                ) : (
+                  <a href={release.releasePageUrl} target="_blank" rel="noreferrer">更新日志</a>
+                )}
                 {release.checksumUrl && (
                   <a href={release.checksumUrl} target="_blank" rel="noreferrer">
                     <ShieldCheck size={14} aria-hidden="true" />
-                    <span>SHA256SUMS.txt</span>
+                    <span>SHA256 校验</span>
                   </a>
                 )}
               </>
-            ) : (
-              <a href={GITHUB_RELEASES_URL} target="_blank" rel="noreferrer">
-                <span>前往 GitHub Releases 查看全部发行版本</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            )}
+            ) : release.status === 'loading' ? '正在获取最新版本…' : '暂未获取到稳定版，请前往 GitHub 查看。'}
           </div>
         </Reveal>
+      </div>
+
+      <div id="release-notes" className="release-notes" hidden={!showNotes}>
+        {showNotes && (
+          <>
+            {notes === undefined && <p>正在读取更新日志…</p>}
+            {notes === '' && <p>暂时无法读取更新日志。</p>}
+            {notes && notes.split(/\r?\n/).map((line, index) => {
+              if (line.startsWith('## ')) return <h3 key={index}>{line.slice(3)}</h3>
+              if (line.trim()) return <p key={index}>{line.replace(/^- /, '• ')}</p>
+            })}
+            <a href={release.releasePageUrl} target="_blank" rel="noreferrer">在 GitHub 查看完整说明 ↗</a>
+          </>
+        )}
       </div>
 
       <div className="download-editorial">
@@ -112,7 +146,7 @@ export function DownloadSection() {
 
                 <div className="platform-card-action">
                   <div className="platform-file">
-                    <span>{item.fileName ?? item.formatHint}</span>
+                    <span title={item.fileName}>{item.formatHint}</span>
                     {sizeLabel && <span>{sizeLabel}</span>}
                   </div>
 
@@ -125,6 +159,11 @@ export function DownloadSection() {
                     <Download size={16} aria-hidden="true" />
                     <span>{item.isDirectAsset ? `下载 ${item.label} 版` : '前往 Releases 获取'}</span>
                   </a>
+                  {item.githubUrl && (
+                    <a className="platform-mirror" href={item.githubUrl} target="_blank" rel="noreferrer">
+                      GitHub 备用下载 <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </article>
             )

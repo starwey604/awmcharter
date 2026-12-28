@@ -28,6 +28,7 @@ export interface PlatformDownload {
   arch: string
   formatHint: string
   downloadUrl: string
+  githubUrl?: string
   fileName?: string
   sizeBytes?: number
   isDirectAsset: boolean
@@ -39,11 +40,12 @@ export interface ReleaseInfo {
   publishedAt?: string
   releasePageUrl: string
   checksumUrl?: string
+  changelogUrl?: string
   platforms: Record<PlatformId, PlatformDownload>
 }
 
-const CACHE_KEY = 'awmc-latest-release-v1'
-const CACHE_TTL_MS = 5 * 60 * 1000
+export const DOWNLOAD_ORIGIN = 'https://download.awmc.cafe'
+export const LATEST_URL = `${DOWNLOAD_ORIGIN}/latest.json`
 
 function basePlatforms(releasePageUrl: string): Record<PlatformId, PlatformDownload> {
   return {
@@ -72,6 +74,15 @@ function basePlatforms(releasePageUrl: string): Record<PlatformId, PlatformDownl
       isDirectAsset: false,
     },
   }
+}
+
+function formatInstaller(name: string) {
+  const lower = name.toLowerCase()
+  if (lower.endsWith('.tar.xz')) return '压缩包 · tar.xz'
+  if (lower.endsWith('.tar.gz')) return '压缩包 · tar.gz'
+  if (lower.endsWith('.appimage')) return 'AppImage'
+  if (lower.endsWith('.zip')) return '便携版 · ZIP'
+  return `安装包 · ${name.split('.').at(-1)?.toUpperCase()}`
 }
 
 function isDebugArtifact(name: string) {
@@ -106,30 +117,16 @@ export function parseReleaseAssets(payload: GitHubReleasePayload): ReleaseInfo {
     }
   }
 
-  if (windowsAsset) {
-    platforms.windows = {
-      ...platforms.windows,
-      downloadUrl: windowsAsset.browser_download_url,
-      fileName: windowsAsset.name,
-      sizeBytes: windowsAsset.size,
-      isDirectAsset: true,
-    }
-  }
-  if (linuxAsset) {
-    platforms.linux = {
-      ...platforms.linux,
-      downloadUrl: linuxAsset.browser_download_url,
-      fileName: linuxAsset.name,
-      sizeBytes: linuxAsset.size,
-      isDirectAsset: true,
-    }
-  }
-  if (androidAsset) {
-    platforms.android = {
-      ...platforms.android,
-      downloadUrl: androidAsset.browser_download_url,
-      fileName: androidAsset.name,
-      sizeBytes: androidAsset.size,
+  for (const [id, asset] of [
+    ['windows', windowsAsset], ['linux', linuxAsset], ['android', androidAsset],
+  ] as const) {
+    if (!asset) continue
+    platforms[id] = {
+      ...platforms[id],
+      downloadUrl: asset.browser_download_url,
+      fileName: asset.name,
+      formatHint: formatInstaller(asset.name),
+      sizeBytes: asset.size,
       isDirectAsset: true,
     }
   }
@@ -174,55 +171,80 @@ export function formatReleaseDate(iso?: string): string | null {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-export function useLatestRelease(): ReleaseInfo {
-  const [info, setInfo] = useState<ReleaseInfo>(() => fallbackReleaseInfo())
+interface StableManifest {
+  schema: number
+  version: string
+  channel: string
+  published_at: string
+  release_url: string
+  changelog: string
+  checksum_url: string
+  assets: { name: string; url: string; size: number }[]
+}
 
-  useEffect(() => {
-    let active = true
+export function parseStableManifest(data: StableManifest): ReleaseInfo {
+  const version = data.version
+  const tag = `awmc-v${version}`
+  const base = `${DOWNLOAD_ORIGIN}/installers/${version}`
+  if (
+    data.schema !== 1 || data.channel !== 'stable' || typeof version !== 'string' ||
+    !/^\d+\.\d+\.\d+$/.test(version) || !formatReleaseDate(data.published_at) ||
+    data.release_url !== `${GITHUB_RELEASES_URL}/tag/${tag}` ||
+    data.changelog !== `${DOWNLOAD_ORIGIN}/changelog/${version}.md` ||
+    data.checksum_url !== `${base}/SHA256SUMS.txt` || !Array.isArray(data.assets)
+  ) throw new Error('Invalid stable release')
 
-    try {
-      const raw = window.sessionStorage.getItem(CACHE_KEY)
-      if (raw) {
-        const cached = JSON.parse(raw) as { savedAt: number; payload: GitHubReleasePayload }
-        if (Date.now() - cached.savedAt < CACHE_TTL_MS && cached.payload?.tag_name) {
-          setInfo(parseReleaseAssets(cached.payload))
-          return
-        }
+  const info = parseReleaseAssets({
+    tag_name: tag,
+    html_url: data.release_url,
+    published_at: data.published_at,
+    assets: data.assets.map(({ name, url, size }) => {
+      if (!/^[a-zA-Z0-9._-]+$/.test(name) || !name.startsWith(`awmcharter-${version}-`) ||
+          isDebugArtifact(name) || url !== `${base}/${name}` || !Number.isSafeInteger(size) || size <= 0) {
+        throw new Error('Invalid release asset')
       }
-    } catch {
-      // ignore storage errors
-    }
+      return { name, size, browser_download_url: url }
+    }),
+  })
+  for (const item of Object.values(info.platforms)) {
+    if (!item.fileName) throw new Error('Incomplete release')
+    item.githubUrl = `${GITHUB_RELEASES_URL}/download/${tag}/${item.fileName}`
+  }
+  return { ...info, changelogUrl: data.changelog, checksumUrl: data.checksum_url }
+}
 
+async function request(url: string, signal: AbortSignal) {
+  const response = await fetch(url, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+    cache: 'no-store',
+  })
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return response.json()
+}
+
+export async function loadLatestRelease(signal: AbortSignal): Promise<ReleaseInfo> {
+  try {
+    return parseStableManifest(await request(LATEST_URL, signal))
+  } catch {
+    if (signal.aborted) return fallbackReleaseInfo()
+  }
+  try {
+    const github: GitHubReleasePayload = await request(GITHUB_LATEST_API_URL, signal)
+    if (github.prerelease || !/^awmc-v\d+\.\d+\.\d+$/.test(github.tag_name)) return fallbackReleaseInfo()
+    return parseReleaseAssets(github)
+  } catch {
+    return fallbackReleaseInfo()
+  }
+}
+
+export function useLatestRelease(): ReleaseInfo {
+  const [info, setInfo] = useState<ReleaseInfo>(() => ({ ...fallbackReleaseInfo(), status: 'loading' }))
+  useEffect(() => {
     const controller = new AbortController()
-    setInfo(prev => ({ ...prev, status: 'loading' }))
-
-    fetch(GITHUB_LATEST_API_URL, {
-      signal: controller.signal,
-      headers: { Accept: 'application/vnd.github+json' },
+    loadLatestRelease(controller.signal).then(release => {
+      if (!controller.signal.aborted) setInfo(release)
     })
-      .then(res => (res.ok ? res.json() as Promise<GitHubReleasePayload> : null))
-      .then(payload => {
-        if (!active) return
-        if (!payload?.tag_name) {
-          setInfo(fallbackReleaseInfo())
-          return
-        }
-        try {
-          window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), payload }))
-        } catch {
-          // ignore storage errors
-        }
-        setInfo(parseReleaseAssets(payload))
-      })
-      .catch(() => {
-        if (active) setInfo(fallbackReleaseInfo())
-      })
-
-    return () => {
-      active = false
-      controller.abort()
-    }
+    return () => controller.abort()
   }, [])
-
   return info
 }

@@ -1484,6 +1484,25 @@ img {
 }
 
 /* Section 6: Download & QQ Community (Flush top-and-bottom 2-column grid) */
+.download-section .section-desc a {
+  white-space: nowrap;
+}
+
+.download-section .section-desc a,
+.platform-mirror {
+  color: var(--accent);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.platform-mirror {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
 .release-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1501,6 +1520,41 @@ img {
   font-weight: 700;
 }
 
+.release-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.release-notes {
+  margin-top: 24px;
+  padding: 4px 20px 16px;
+  border-left: 3px solid var(--accent);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.release-notes h3 {
+  font-size: 1rem;
+  margin: 12px 0 6px;
+}
+
+.release-notes p {
+  margin: 4px 0;
+}
+
+.release-notes a {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.release-toggle:hover,
 .release-meta a:hover {
   text-decoration: underline;
 }
@@ -1621,6 +1675,10 @@ img {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.platform-file span:last-child {
+  flex-shrink: 0;
 }
 
 .platform-file span:first-child {

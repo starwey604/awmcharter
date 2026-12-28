@@ -1,6 +1,6 @@
 # AWMCharter · Web (`awmc.cafe`)
 
-AWMCharter 的独立产品官网与 GitHub Releases 分发入口。基于 React 19 + TypeScript + Vite 8 + TanStack Router 构建的纯静态站点，通过 Cloudflare Workers Static Assets 部署到 `https://awmc.cafe`。
+AWMCharter 的独立产品官网与 Cloudflare R2 下载入口。基于 React 19 + TypeScript + Vite 8 + TanStack Router 构建的纯静态站点，通过 Cloudflare Workers Static Assets 部署到 `https://awmc.cafe`。
 
 这里只维护官网静态代码与展示素材，不包含游戏源码、商业谱面或音频文件。
 
@@ -8,7 +8,9 @@ AWMCharter 的独立产品官网与 GitHub Releases 分发入口。基于 React 
 
 - **Circle（暗色）/ Magical（亮色）双主题**：完整复刻 AWMCharter 客户端两套主题色板、切角/圆角卡框与立体按键材质，支持自动跟随系统配色与手动切换持久化。
 - **无缝加载衔接动效**：页面加载期持续旋转圆盘滑条加载动画，资源就绪后以 C¹ 连续轨道平滑滚入展开为 `AWMCharter` 品牌 Logo。
-- **GitHub Releases 动态分发**：自动从 `starwey604/awmcharter` Releases 拉取 Windows / Linux / Android 安装包与 `SHA256SUMS.txt`（未发布或限流时自动回退至 Releases 页面），并根据访问者系统高亮推荐版本。
+- **稳定版下载**：优先读取 [R2 稳定版清单](https://download.awmc.cafe/latest.json)，展示 Windows / Linux / Android 的最新安装包、校验清单和按需加载的中文更新日志。GitHub 提供同版本备用下载、旧版和预发行版；清单不可用时回退到 GitHub 最新正式版 API，再回退到 Releases 页面。
+
+发版由私有构建管线完成，无须提交官网代码或重部署。清单 `schema: 1`、`channel: stable`，含 `version`、`published_at`、`release_url`、`changelog`、`checksum_url` 和 `assets: [{ name, size, url }]`。文件统一放在 `installers/<version>/`，日志为 `changelog/<version>.md`。预发行只更新 `preview.json`。R2 允许来自 `https://awmc.cafe` 的跨域 GET/HEAD；本地开发如未授权来源会走 GitHub 回退。
 
 ## 开发与部署
 
