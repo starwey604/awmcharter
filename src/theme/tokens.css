@@ -58,6 +58,7 @@
   --code-num: #E65A9F;
   --code-str: #7FE0B8;
   --code-err: #FF6B8A;
+  --code-ok: #64D9A6;
 
   /* Geometry & Depth */
   --radius-card: 12px;
@@ -118,6 +119,7 @@
   --code-num: #B54F3D;
   --code-str: #3A6B4C;
   --code-err: #B54F3D;
+  --code-ok: #235F51;
 
   /* Geometry & Depth */
   --radius-card: 16px;

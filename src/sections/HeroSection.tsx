@@ -53,6 +53,10 @@ export function HeroSection() {
           </div>
         </div>
       </div>
+
+      <a className="hero-scroll-cue" href="#cross-platform" aria-label="向下浏览特性介绍">
+        <span className="hero-scroll-line" aria-hidden="true" />
+      </a>
     </section>
   )
 }

@@ -1,21 +1,28 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { GITHUB_RELEASES_URL } from '../data/releases'
 import { AppMark } from '../motion/BrandMotion'
+import { useActiveSection, useScrollProgress } from '../motion/useScrollMotion'
 import { useTheme } from '../theme/ThemeContext'
 import { ThemeToggle } from '../theme/ThemeToggle'
 
 const navItems = [
-  { href: '#cross-platform', label: '跨平台' },
-  { href: '#playtest', label: '即写即玩' },
-  { href: '#tools', label: '工具箱' },
-  { href: '#onboarding', label: '新手入门' },
-  { href: '#download', label: '下载' },
+  { id: 'cross-platform', href: '#cross-platform', label: '跨平台' },
+  { id: 'playtest', href: '#playtest', label: '即写即玩' },
+  { id: 'tools', href: '#tools', label: '工具箱' },
+  { id: 'onboarding', href: '#onboarding', label: '新手入门' },
+  { id: 'download', href: '#download', label: '下载' },
 ] as const
+
+const sectionIds = navItems.map(item => item.id)
 
 export function SiteHeader() {
   const { theme } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
+  const progressRef = useRef<HTMLSpanElement | null>(null)
+  const activeSection = useActiveSection(sectionIds)
+
+  useScrollProgress(progressRef)
 
   return (
     <header className="site-header">
@@ -27,7 +34,14 @@ export function SiteHeader() {
 
         <nav className="desktop-nav" aria-label="站点导航">
           {navItems.map(item => (
-            <a key={item.href} href={item.href}>{item.label}</a>
+            <a
+              key={item.href}
+              href={item.href}
+              className={activeSection === item.id ? 'is-current' : undefined}
+              aria-current={activeSection === item.id ? 'true' : undefined}
+            >
+              {item.label}
+            </a>
           ))}
         </nav>
 
@@ -58,7 +72,12 @@ export function SiteHeader() {
       {menuOpen && (
         <nav className="mobile-nav" aria-label="移动端导航">
           {navItems.map(item => (
-            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+            <a
+              key={item.href}
+              href={item.href}
+              className={activeSection === item.id ? 'is-current' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
               {item.label}
             </a>
           ))}
@@ -72,6 +91,10 @@ export function SiteHeader() {
           </a>
         </nav>
       )}
+
+      <div className="header-progress-track" aria-hidden="true">
+        <span ref={progressRef} className="header-progress-bar" />
+      </div>
     </header>
   )
 }
