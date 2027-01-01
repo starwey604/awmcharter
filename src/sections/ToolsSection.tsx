@@ -221,7 +221,7 @@ export function ToolsSection() {
           id={`panel-${current.id}`}
           role="tabpanel"
           aria-labelledby={`tab-${current.id}`}
-          className="tools-stage awmc-card with-brackets"
+          className="tools-stage awmc-card is-featured"
         >
           <div className="device-bar">
             <span className="device-label">

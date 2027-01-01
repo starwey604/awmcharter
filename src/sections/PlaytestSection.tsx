@@ -40,7 +40,7 @@ export function PlaytestSection() {
     <section id="playtest" className="section-block" aria-labelledby="playtest-title">
       <div className="playtest-split">
         <Reveal className="playtest-visual" direction="left">
-          <figure className="visual-card awmc-card with-brackets">
+          <figure className="visual-card awmc-card is-featured">
             <div className="device-bar">
               <span className="device-label">
                 <span className="live-beat-dot" aria-hidden="true" />

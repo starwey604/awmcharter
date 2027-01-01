@@ -77,7 +77,7 @@ export function OnboardingSection() {
       </div>
 
       <div className="onboarding-spread">
-        <Reveal className="onboarding-card onboarding-primary awmc-card with-brackets" delay={90}>
+        <Reveal className="onboarding-card onboarding-primary awmc-card is-featured" delay={90}>
           <div className="onboarding-card-head">
             <span className="chip-icon" aria-hidden="true">
               <BookOpen size={17} />

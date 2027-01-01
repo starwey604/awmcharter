@@ -127,7 +127,7 @@ export function DownloadSection() {
             return (
               <article
                 key={id}
-                className={`platform-card awmc-card ${isRecommended ? 'with-brackets is-recommended' : ''}`}
+                className={`platform-card awmc-card ${isRecommended ? 'is-featured is-recommended' : ''}`}
               >
                 <div className="platform-card-info">
                   <div className="platform-card-top">
@@ -171,7 +171,7 @@ export function DownloadSection() {
         </Reveal>
 
         <Reveal className="download-community-col" delay={150}>
-          <aside className="community-card awmc-card with-brackets" aria-labelledby="community-title">
+          <aside className="community-card awmc-card is-featured" aria-labelledby="community-title">
             <div className="community-body">
               <div className="community-head">
                 <span className="chip-icon" aria-hidden="true">

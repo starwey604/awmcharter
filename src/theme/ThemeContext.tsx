@@ -40,7 +40,7 @@ export function applyThemeToDocument(theme: ThemeId) {
   document.documentElement.dataset.theme = theme
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
-    meta.setAttribute('content', theme === 'magical' ? '#F7F1E4' : '#0F1320')
+    meta.setAttribute('content', theme === 'magical' ? '#FAF6EC' : '#12151C')
   }
 }
 

@@ -151,7 +151,7 @@ describe('Play the Logo — Wheel Slide Loader to AWMC Reveal', () => {
     const circleSvg = renderToStaticMarkup(<BrandMotion theme="circle" compact />)
     const magicalSvg = renderToStaticMarkup(<BrandMotion theme="magical" compact />)
     expect(circleSvg).toContain('fill="#f4f5f6"')
-    expect(magicalSvg).toContain('fill="#213F37"')
+    expect(magicalSvg).toContain('fill="#1F3831"')
     expect(magicalSvg).toContain('fill="#192F30"')
   })
 })

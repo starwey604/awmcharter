@@ -105,7 +105,7 @@ export function CrossPlatformSection() {
           <>
             <div ref={stageRef} className="layered-device-stage">
               <figure
-                className="device-frame layered-desktop awmc-card with-brackets"
+                className="device-frame layered-desktop awmc-card is-featured"
                 onClick={() => setView('desktop')}
                 title="点击放大查看桌面双栏"
               >
@@ -154,7 +154,7 @@ export function CrossPlatformSection() {
           </>
         ) : (
           <div key={view} className={`single-device-stage is-${view}`}>
-            <figure className="device-frame awmc-card with-brackets">
+            <figure className="device-frame awmc-card is-featured">
               <div className="device-bar">
                 <span className="device-label">
                   {view === 'desktop' && (
